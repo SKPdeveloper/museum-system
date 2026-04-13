@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тестування Frontend</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .test-section {
+            margin-bottom: 30px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .test-section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+
+        .test-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin: 8px 0;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 4px solid #ccc;
+        }
+
+        .test-item.success {
+            background: #d4edda;
+            border-left-color: #28a745;
+        }
+
+        .test-item.error {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+
+        .test-item.warning {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+        }
+
+        .test-item .icon {
+            margin-right: 12px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .test-item.success .icon {
+            color: #28a745;
+        }
+
+        .test-item.error .icon {
+            color: #dc3545;
+        }
+
+        .test-item.warning .icon {
+            color: #ffc107;
+        }
+
+        .test-item .message {
+            flex: 1;
+        }
+
+        .test-item .details {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .controls {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .summary {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .summary h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat .number {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .stat .label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .stat.success .number {
+            color: #28a745;
+        }
+
+        .stat.error .number {
+            color: #dc3545;
+        }
+
+        .stat.warning .number {
+            color: #ffc107;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 18px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 Тестування Frontend</h1>
+            <p>Інформаційна система музею</p>
+        </div>
+
+        <div class="content">
+            <div class="controls">
+                <button class="btn" onclick="runAllTests()">Запустити всі тести</button>
+                <button class="btn" onclick="clearResults()">Очистити результати</button>
+            </div>
+
+            <div id="summary" style="display: none;">
+                <div class="summary">
+                    <h3>Результати тестування</h3>
+                    <div class="stats">
+                        <div class="stat success">
+                            <div class="number" id="successCount">0</div>
+                            <div class="label">Успішно</div>
+                        </div>
+                        <div class="stat error">
+                            <div class="number" id="errorCount">0</div>
+                            <div class="label">Помилки</div>
+                        </div>
+                        <div class="stat warning">
+                            <div class="number" id="warningCount">0</div>
+                            <div class="label">Попередження</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="loading" class="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Виконання тестів...</p>
+            </div>
+
+            <div id="results"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let successCount = 0;
+        let errorCount = 0;
+        let warningCount = 0;
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('summary').style.display = 'none';
+            successCount = 0;
+            errorCount = 0;
+            warningCount = 0;
+        }
+
+        function addTestResult(section, message, type = 'success', details = '') {
+            let sectionDiv = document.getElementById(section);
+            if (!sectionDiv) {
+                sectionDiv = document.createElement('div');
+                sectionDiv.id = section;
+                sectionDiv.className = 'test-section';
+                sectionDiv.innerHTML = `<h2>${section}</h2>`;
+                document.getElementById('results').appendChild(sectionDiv);
+            }
+
+            const testItem = document.createElement('div');
+            testItem.className = `test-item ${type}`;
+
+            let icon = '';
+            if (type === 'success') {
+                icon = '[OK]';
+                successCount++;
+            } else if (type === 'error') {
+                icon = '[ERR]';
+                errorCount++;
+            } else if (type === 'warning') {
+                icon = '[WARN]';
+                warningCount++;
+            }
+
+            testItem.innerHTML = `
+                <span class="icon">${icon}</span>
+                <div class="message">
+                    ${message}
+                    ${details ? `<div class="details">${details}</div>` : ''}
+                </div>
+            `;
+
+            sectionDiv.appendChild(testItem);
+            updateSummary();
+        }
+
+        function updateSummary() {
+            document.getElementById('summary').style.display = 'block';
+            document.getElementById('successCount').textContent = successCount;
+            document.getElementById('errorCount').textContent = errorCount;
+            document.getElementById('warningCount').textContent = warningCount;
+        }
+
+        async function testGuestAccess() {
+            // Тест 1: Завантаження новин
+            try {
+                const response = await fetch(`${API_URL}/news`, {
+                    credentials: 'include'
+                });
+                if (response.ok) {
+                    const news = await response.json();
+                    addTestResult('1. Доступ гостя', `GET /api/news - OK (${news.length} новин)`, 'success');
+                } else {
+                    addTestResult('1. Доступ гостя', `GET /api/news - помилка ${response.status}`, 'error');
+                }
+            } catch (error) {
+                addTestResult('1. Доступ гостя', `GET /api/news - помилка: ${error.message}`, 'error', 'Перевірте чи запущено сервер');
+            }
+
+            // Тест 2: Завантаження екскурсій
+            try {
+                const response = await fetch(`${API_URL}/excursions`, {
+                    credentials: 'include'
+                });
+                if (response.ok) {
+                    const excursions = await response.json();
+                    addTestResult('1. Доступ гостя', `GET /api/excursions - OK (${excursions.length} екскурсій)`, 'success');
+                } else {
+                    addTestResult('1. Доступ гостя', `GET /api/excursions - помилка ${response.status}`, 'error');
+                }
+            } catch (error) {
+                addTestResult('1. Доступ гостя', `GET /api/excursions - помилка: ${error.message}`, 'error');
+            }
+
+            // Тест 3: Завантаження відгуків
+            try {
+                const response = await fetch(`${API_URL}/reviews`, {
+                    credentials: 'include'
+                });
+                if (response.ok) {
+                    const reviews = await response.json();
+                    addTestResult('1. Доступ гостя', `GET /api/reviews - OK (${reviews.length} відгуків)`, 'success');
+                } else {
+                    addTestResult('1. Доступ гостя', `GET /api/reviews - помилка ${response.status}`, 'error');
+                }
+            } catch (error) {
+                addTestResult('1. Доступ гостя', `GET /api/reviews - помилка: ${error.message}`, 'error');
+            }
+
+            // Тест 4: Перевірка сесії (має бути 401)
+            try {
+                const response = await fetch(`${API_URL}/auth/me`, {
+                    credentials: 'include'
+                });
+                if (response.status === 401) {
+                    addTestResult('1. Доступ гостя', `GET /api/auth/me - 401 (очікувано для гостя)`, 'success');
+                } else if (response.ok) {
+                    const user = await response.json();
+                    addTestResult('1. Доступ гостя', `GET /api/auth/me - користувач вже авторизований: ${user.username}`, 'warning', 'Виконайте logout перед тестуванням');
+                } else {
+                    addTestResult('1. Доступ гостя', `GET /api/auth/me - неочікуваний статус ${response.status}`, 'error');
+                }
+            } catch (error) {
+                addTestResult('1. Доступ гостя', `GET /api/auth/me - помилка: ${error.message}`, 'error');
+            }
+        }
+
+        async function testCORS() {
+            // Тест CORS headers
+            try {
+                const response = await fetch(`${API_URL}/news`, {
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const corsHeaders = {
+                    'access-control-allow-origin': response.headers.get('access-control-allow-origin'),
+                    'access-control-allow-credentials': response.headers.get('access-control-allow-credentials')
+                };
+
+                if (corsHeaders['access-control-allow-credentials'] === 'true') {
+                    addTestResult('2. CORS налаштування', 'Access-Control-Allow-Credentials: true [OK]', 'success');
+                } else {
+                    addTestResult('2. CORS налаштування', `Access-Control-Allow-Credentials: ${corsHeaders['access-control-allow-credentials']}`, 'error', 'Має бути "true"');
+                }
+
+                if (corsHeaders['access-control-allow-origin']) {
+                    addTestResult('2. CORS налаштування', `Access-Control-Allow-Origin: ${corsHeaders['access-control-allow-origin']} [OK]`, 'success');
+                } else {
+                    addTestResult('2. CORS налаштування', 'Access-Control-Allow-Origin відсутній', 'error');
+                }
+            } catch (error) {
+                addTestResult('2. CORS налаштування', `Помилка перевірки CORS: ${error.message}`, 'error');
+            }
+        }
+
+        async function testAuthentication() {
+            // Тест реєстрації та логіну
+            const testUser = {
+                username: 'frontend_test_' + Date.now(),
+                email: 'frontend_test_' + Date.now() + '@test.com',
+                password: 'test123',
+                role: 'client'
+            };
+
+            try {
+                // Реєстрація
+                const registerResponse = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(testUser)
+                });
+
+                if (registerResponse.ok) {
+                    const data = await registerResponse.json();
+                    addTestResult('3. Аутентифікація', `POST /api/auth/register - користувач створений: ${data.user.username}`, 'success');
+
+                    // Перевірка поточного користувача
+                    const meResponse = await fetch(`${API_URL}/auth/me`, {
+                        credentials: 'include'
+                    });
+
+                    if (meResponse.ok) {
+                        const user = await meResponse.json();
+                        if (user.username === testUser.username) {
+                            addTestResult('3. Аутентифікація', `GET /api/auth/me - сесія збережена [OK]`, 'success');
+                        } else {
+                            addTestResult('3. Аутентифікація', `GET /api/auth/me - невірний користувач`, 'error');
+                        }
+                    } else {
+                        addTestResult('3. Аутентифікація', `GET /api/auth/me - помилка ${meResponse.status}`, 'error');
+                    }
+
+                    // Logout
+                    const logoutResponse = await fetch(`${API_URL}/auth/logout`, {
+                        method: 'POST',
+                        credentials: 'include'
+                    });
+
+                    if (logoutResponse.ok) {
+                        addTestResult('3. Аутентифікація', `POST /api/auth/logout - вихід виконано [OK]`, 'success');
+                    } else {
+                        addTestResult('3. Аутентифікація', `POST /api/auth/logout - помилка ${logoutResponse.status}`, 'error');
+                    }
+
+                } else {
+                    const error = await registerResponse.json();
+                    addTestResult('3. Аутентифікація', `POST /api/auth/register - помилка: ${error.error}`, 'error');
+                }
+            } catch (error) {
+                addTestResult('3. Аутентифікація', `Помилка тесту аутентифікації: ${error.message}`, 'error');
+            }
+        }
+
+        async function testAPIStructure() {
+            // Перевірка структури відповідей API
+            try {
+                const newsResponse = await fetch(`${API_URL}/news`, {
+                    credentials: 'include'
+                });
+
+                if (newsResponse.ok) {
+                    const news = await newsResponse.json();
+                    if (Array.isArray(news) && news.length > 0) {
+                        const firstNews = news[0];
+                        const requiredFields = ['id', 'title', 'content', 'created_at'];
+                        const hasAllFields = requiredFields.every(field => field in firstNews);
+
+                        if (hasAllFields) {
+                            addTestResult('4. Структура даних', 'Новини - всі поля присутні [OK]', 'success', `Поля: ${Object.keys(firstNews).join(', ')}`);
+                        } else {
+                            const missingFields = requiredFields.filter(field => !(field in firstNews));
+                            addTestResult('4. Структура даних', `Новини - відсутні поля: ${missingFields.join(', ')}`, 'error');
+                        }
+                    }
+                }
+
+                const excursionsResponse = await fetch(`${API_URL}/excursions`, {
+                    credentials: 'include'
+                });
+
+                if (excursionsResponse.ok) {
+                    const excursions = await excursionsResponse.json();
+                    if (Array.isArray(excursions) && excursions.length > 0) {
+                        const firstExcursion = excursions[0];
+                        const requiredFields = ['id', 'title', 'description', 'price'];
+                        const hasAllFields = requiredFields.every(field => field in firstExcursion);
+
+                        if (hasAllFields) {
+                            addTestResult('4. Структура даних', 'Екскурсії - всі поля присутні [OK]', 'success', `Поля: ${Object.keys(firstExcursion).join(', ')}`);
+                        } else {
+                            const missingFields = requiredFields.filter(field => !(field in firstExcursion));
+                            addTestResult('4. Структура даних', `Екскурсії - відсутні поля: ${missingFields.join(', ')}`, 'error');
+                        }
+                    }
+                }
+            } catch (error) {
+                addTestResult('4. Структура даних', `Помилка перевірки структури: ${error.message}`, 'error');
+            }
+        }
+
+        async function runAllTests() {
+            clearResults();
+            document.getElementById('loading').style.display = 'block';
+
+            try {
+                await testGuestAccess();
+                await new Promise(resolve => setTimeout(resolve, 500));
+
+                await testCORS();
+                await new Promise(resolve => setTimeout(resolve, 500));
+
+                await testAuthentication();
+                await new Promise(resolve => setTimeout(resolve, 500));
+
+                await testAPIStructure();
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        // Автоматичний запуск при завантаженні сторінки
+        window.addEventListener('load', () => {
+            setTimeout(runAllTests, 1000);
+        });
+    </script>
+</body>
+</html>
